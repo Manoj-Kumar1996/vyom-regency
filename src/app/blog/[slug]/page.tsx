@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: BlogPageProps) {
 
   const title = post.meta_title || `${post.title} | Vyom Regency Blog`;
   const description = post.meta_description || post.excerpt;
-  const siteUrl = getSiteUrl();
+  const siteUrl = await getSiteUrl();
   const canonical = post.canonical_url || `${siteUrl}/blog/${post.slug}`;
   const ogImage = post.og_image || post.image || undefined;
 
@@ -62,7 +62,7 @@ export default async function BlogDetailPage({ params }: BlogPageProps) {
     notFound();
   }
 
-  const siteUrl = getSiteUrl();
+  const siteUrl = await getSiteUrl();
   const jsonLd = mergeCustomJsonLd(
     [
       articleSchema({

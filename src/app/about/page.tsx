@@ -8,21 +8,21 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const seo = await getPageSeo("about");
   return {
-    ...buildMetadata(
+    ...(await buildMetadata(
       seo,
       {
         title: "About Us | Vyom Regency Pvt Ltd - Trusted Since 2017",
         description: "Learn about Vyom Regency Pvt Ltd, established in 2017 by Ex-NSG Commando Mr. Sobaran Singh.",
       },
       { path: "/about" }
-    ),
+    )),
     keywords: seo?.focus_keyword || "Vyom Regency, about us, NSG commando, real estate",
   };
 }
 
 export default async function AboutPage() {
   const seo = await getPageSeo("about");
-  const siteUrl = getSiteUrl();
+  const siteUrl = await getSiteUrl();
   const jsonLd = mergeCustomJsonLd(
     [
       webPageSchema({ url: `${siteUrl}/about`, name: "About Us", description: seo?.meta_description || undefined }),

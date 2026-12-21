@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: CmsPageProps) {
   const page = await getPublishedCmsPageBySlug(slug);
   if (!page) return { title: "Page Not Found" };
 
-  return buildMetadata(
+  return await buildMetadata(
     page,
     { title: page.title, description: page.meta_description || "" },
     { path: `/${page.slug}` }
@@ -34,7 +34,7 @@ export default async function CmsPage({ params }: CmsPageProps) {
     notFound();
   }
 
-  const siteUrl = getSiteUrl();
+  const siteUrl = await getSiteUrl();
   const pageFaqs = await getFaqsForRoute(`cms:${page.slug}`);
   const jsonLd = mergeCustomJsonLd(
     [

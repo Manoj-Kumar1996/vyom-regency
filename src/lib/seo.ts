@@ -49,8 +49,34 @@ export interface GlobalSettings {
   custom_json_ld_global: string | null;
 }
 
-export function getSiteUrl(): string {
-  return (process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000").replace(/\/$/, "");
+/** Resolves the absolute site origin.
+ *
+ * Priority: a real (non-localhost, non-placeholder) `NEXT_PUBLIC_BASE_URL` → the current
+ * request's host (so production always emits the live domain even when the env var was
+ * never configured) → `http://localhost:3000`.
+ *
+ * `next/headers` is imported dynamically so this module stays importable from client
+ * components (admin pages import SEO_ROUTES from here). */
+export async function getSiteUrl(): Promise<string> {
+  const envUrl = process.env.NEXT_PUBLIC_BASE_URL?.trim().replace(/\/$/, "");
+  if (envUrl && !envUrl.includes("localhost") && !envUrl.includes("your-")) {
+    return envUrl;
+  }
+
+  try {
+    const { headers } = await import("next/headers");
+    const h = await headers();
+    const host = h.get("x-forwarded-host") ?? h.get("host");
+    if (host) {
+      const proto =
+        h.get("x-forwarded-proto") ?? (/^(localhost|127\.|\[::1\])/.test(host) ? "http" : "https");
+      return `${proto}://${host}`.replace(/\/$/, "");
+    }
+  } catch {
+    // Not inside a request scope (e.g. build) — fall through.
+  }
+
+  return envUrl || "http://localhost:3000";
 }
 
 /** Fetches the singleton `settings` row. Memoized per-request via React's cache() — never
@@ -77,14 +103,14 @@ export interface BuildMetadataOptions {
  * like PageSeo) with fallback values into a full Next.js Metadata object: title, description,
  * canonical, robots, Open Graph, and Twitter card.
  */
-export function buildMetadata(
+export async function buildMetadata(
   seo: PageSeo | null,
   fallback: { title: string; description: string },
   options: BuildMetadataOptions = {}
-): Metadata {
+): Promise<Metadata> {
   const title = seo?.meta_title || fallback.title;
   const description = seo?.meta_description || fallback.description;
-  const siteUrl = getSiteUrl();
+  const siteUrl = await getSiteUrl();
   const canonical = seo?.canonical_url || (options.path ? `${siteUrl}${options.path}` : undefined);
   const ogImage = seo?.og_image || options.image;
 

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
   const seo = await getPageSeo("gallery");
-  return buildMetadata(
+  return await buildMetadata(
     seo,
     {
       title: "Gallery | Vyom Regency Pvt Ltd",
@@ -19,7 +19,7 @@ export async function generateMetadata() {
 
 export default async function GalleryPage() {
   const seo = await getPageSeo("gallery");
-  const siteUrl = getSiteUrl();
+  const siteUrl = await getSiteUrl();
   const jsonLd = mergeCustomJsonLd(
     [
       webPageSchema({ url: `${siteUrl}/gallery`, name: "Gallery", description: seo?.meta_description || undefined }),

@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
   const seo = await getPageSeo("blog");
-  return buildMetadata(
+  return await buildMetadata(
     seo,
     {
       title: "Blog | Vyom Regency Pvt Ltd - Farmhouse Living & Agriculture Land Guide",
@@ -23,7 +23,7 @@ export async function generateMetadata() {
 
 export default async function BlogPage() {
   const [posts, categories, seo] = await Promise.all([getAllPosts(), getCategories(), getPageSeo("blog")]);
-  const siteUrl = getSiteUrl();
+  const siteUrl = await getSiteUrl();
   const jsonLd = mergeCustomJsonLd(
     [
       webPageSchema({ url: `${siteUrl}/blog`, name: "Blog", description: seo?.meta_description || undefined }),

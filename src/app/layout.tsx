@@ -35,7 +35,7 @@ export default async function RootLayout({
 }) {
   const settings = await getGlobalSettings();
   const jsonLd = mergeCustomJsonLd(
-    [organizationSchema(settings), websiteSchema(settings)],
+    [await organizationSchema(settings), await websiteSchema(settings)],
     settings?.custom_json_ld_global
   );
 

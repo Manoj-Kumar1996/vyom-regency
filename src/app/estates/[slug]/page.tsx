@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PropertyPageProps) {
 
   const title = property.meta_title || `${property.name} | Vyom Regency`;
   const description = property.meta_description || stripHtml(property.description || "").slice(0, 160);
-  const siteUrl = getSiteUrl();
+  const siteUrl = await getSiteUrl();
   const canonical = property.canonical_url || `${siteUrl}/estates/${property.slug}`;
   const ogImage = property.og_image || property.image_url || undefined;
 
@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: PropertyPageProps) {
 export default async function PropertyDetailPage({ params }: PropertyPageProps) {
   const { slug } = await params;
   const property = await getPropertyBySlug(slug);
-  const siteUrl = getSiteUrl();
+  const siteUrl = await getSiteUrl();
 
   const jsonLd = property
     ? mergeCustomJsonLd(

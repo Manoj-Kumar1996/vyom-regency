@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
   const seo = await getPageSeo("founder");
-  return buildMetadata(
+  return await buildMetadata(
     seo,
     {
       title: "Founder | Mr. Sobaran Singh - Ex-NSG Commando | Vyom Regency Pvt Ltd",
@@ -20,7 +20,7 @@ export async function generateMetadata() {
 
 export default async function FounderPage() {
   const seo = await getPageSeo("founder");
-  const siteUrl = getSiteUrl();
+  const siteUrl = await getSiteUrl();
   const jsonLd = mergeCustomJsonLd(
     [
       webPageSchema({ url: `${siteUrl}/founder`, name: "Founder", description: seo?.meta_description || undefined }),

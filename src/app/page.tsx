@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
   const seo = await getPageSeo("home");
-  return buildMetadata(
+  return await buildMetadata(
     seo,
     {
       title: "Vyom Regency Pvt Ltd - Premium Farmhouse Plots in Rajasthan",
@@ -39,7 +39,7 @@ export default async function Home() {
     });
   }
 
-  const siteUrl = getSiteUrl();
+  const siteUrl = await getSiteUrl();
   const jsonLd = mergeCustomJsonLd(
     [
       webPageSchema({ url: siteUrl, name: "Home", description: seo?.meta_description || undefined }),

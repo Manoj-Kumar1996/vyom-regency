@@ -15,10 +15,10 @@ function defaultRobotsTxt(siteUrl: string): string {
 }
 
 export async function GET() {
-  const settings = await getGlobalSettings();
+  const [settings, siteUrl] = await Promise.all([getGlobalSettings(), getSiteUrl()]);
   const body = settings?.robots_txt_override?.trim()
     ? settings.robots_txt_override
-    : defaultRobotsTxt(getSiteUrl());
+    : defaultRobotsTxt(siteUrl);
 
   return new Response(body, {
     headers: { "content-type": "text/plain" },

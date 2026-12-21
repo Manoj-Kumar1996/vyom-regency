@@ -19,7 +19,7 @@ const STATIC_ROUTES = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = getSiteUrl();
+  const siteUrl = await getSiteUrl();
 
   const [properties, posts, cmsPages] = await Promise.all([
     getAllProperties().catch(() => []),

@@ -6,8 +6,8 @@ import { SOCIAL_PROFILE_URLS } from "@/lib/socialLinks";
  * Website, WebPage, Breadcrumb, FAQPage, Article). Each returns a plain object ready to be
  * serialized by <JsonLd />. */
 
-export function organizationSchema(settings: GlobalSettings | null) {
-  const siteUrl = getSiteUrl();
+export async function organizationSchema(settings: GlobalSettings | null) {
+  const siteUrl = await getSiteUrl();
   const type = settings?.org_type || "LocalBusiness";
   const name = settings?.org_legal_name || settings?.site_title || "Vyom Regency Pvt Ltd";
 
@@ -48,8 +48,8 @@ export function localBusinessSchema(settings: GlobalSettings | null) {
   return organizationSchema(settings);
 }
 
-export function websiteSchema(settings: GlobalSettings | null) {
-  const siteUrl = getSiteUrl();
+export async function websiteSchema(settings: GlobalSettings | null) {
+  const siteUrl = await getSiteUrl();
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",

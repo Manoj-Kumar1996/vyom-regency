@@ -94,7 +94,7 @@ export default function BlogDetailClient({ post }: BlogDetailClientProps) {
           <div className="flex items-center gap-4 mt-8 justify-center flex-wrap">
             <span className="text-gray-600">Share this article:</span>
             <a
-              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(`${process.env.NEXT_PUBLIC_BASE_URL}/blog/${post.slug}`)}`}
+              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(`${window.location.origin}/blog/${post.slug}`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="bg-blue-400 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-500 transition"
@@ -103,7 +103,7 @@ export default function BlogDetailClient({ post }: BlogDetailClientProps) {
               Twitter
             </a>
             <a
-              href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`${process.env.NEXT_PUBLIC_BASE_URL}/blog/${post.slug}`)}`}
+              href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`${window.location.origin}/blog/${post.slug}`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700 transition"
@@ -112,7 +112,7 @@ export default function BlogDetailClient({ post }: BlogDetailClientProps) {
               Facebook
             </a>
             <a
-              href={`https://wa.me/?text=${encodeURIComponent(`${post.title} ${process.env.NEXT_PUBLIC_BASE_URL}/blog/${post.slug}`)}`}
+              href={`https://wa.me/?text=${encodeURIComponent(`${post.title} ${window.location.origin}/blog/${post.slug}`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="bg-green-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-green-700 transition"
