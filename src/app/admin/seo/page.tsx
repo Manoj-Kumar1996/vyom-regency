@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Loader2, Save, Search } from "lucide-react";
-import { SEO_ROUTES, type PageSeo } from "@/lib/seo";
+import { SEO_ROUTES, isValidAbsoluteHttpUrl, type PageSeo } from "@/lib/seo";
 
 type RouteSeo = {
   meta_title: string;
@@ -83,6 +83,10 @@ export default function AdminSeoPage() {
   };
 
   const handleSave = async (route: string) => {
+    if (form[route]?.canonical_url?.trim() && !isValidAbsoluteHttpUrl(form[route].canonical_url)) {
+      toast.error("Canonical URL must be a full URL starting with https://");
+      return;
+    }
     setSaving(route);
     try {
       const { error } = await supabase

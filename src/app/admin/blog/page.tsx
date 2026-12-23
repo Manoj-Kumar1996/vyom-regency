@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Edit, Trash2, Loader2, Upload, X, Plus } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { isValidAbsoluteHttpUrl } from "@/lib/seo";
 import WysiwygEditor from "@/components/WysiwygEditor";
 
 interface BlogPost {
@@ -167,6 +168,14 @@ export default function AdminBlogPage() {
     e.preventDefault();
     if (!formData.title || !formData.slug) {
       toast.error("Title and slug are required");
+      return;
+    }
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(formData.slug.trim())) {
+      toast.error("Slug may only contain lowercase letters, numbers and hyphens");
+      return;
+    }
+    if (formData.canonical_url?.trim() && !isValidAbsoluteHttpUrl(formData.canonical_url)) {
+      toast.error("Canonical URL must be a full URL starting with https://");
       return;
     }
 

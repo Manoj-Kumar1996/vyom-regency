@@ -1,6 +1,6 @@
 import PropertyDetailClient from "./PropertyDetailClient";
 import { getPropertyBySlug } from "@/lib/properties";
-import { getSiteUrl } from "@/lib/seo";
+import { getSiteUrl, sanitizeCanonicalUrl } from "@/lib/seo";
 import { webPageSchema, breadcrumbSchema, mergeCustomJsonLd } from "@/lib/schema";
 import JsonLd from "@/components/JsonLd";
 
@@ -27,7 +27,8 @@ export async function generateMetadata({ params }: PropertyPageProps) {
   const title = property.meta_title || `${property.name} | Vyom Regency`;
   const description = property.meta_description || stripHtml(property.description || "").slice(0, 160);
   const siteUrl = await getSiteUrl();
-  const canonical = property.canonical_url || `${siteUrl}/estates/${property.slug}`;
+  const canonical =
+    sanitizeCanonicalUrl(property.canonical_url, siteUrl) || `${siteUrl}/estates/${property.slug}`;
   const ogImage = property.og_image || property.image_url || undefined;
 
   return {

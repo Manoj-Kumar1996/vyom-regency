@@ -91,6 +91,43 @@ export async function getPageSeo(route: string): Promise<PageSeo | null> {
   return data;
 }
 
+/** True when `value` parses as an absolute http(s) URL. */
+export function isValidAbsoluteHttpUrl(value: string | null | undefined): boolean {
+  const trimmed = value?.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Validates a stored canonical URL against the live site origin.
+ *
+ * Admin-entered canonicals are stored verbatim in the DB and have historically contained
+ * bad values (e.g. `http://vyomregency.com/` or even `index, follow`), which produce
+ * conflicting canonical signals and get pages dropped from the index. Only an absolute
+ * http(s) URL on exactly the same origin as `siteUrl` is trusted; anything else returns
+ * null so callers fall back to the correctly computed canonical.
+ */
+export function sanitizeCanonicalUrl(
+  url: string | null | undefined,
+  siteUrl: string
+): string | null {
+  const value = url?.trim();
+  if (!value || !isValidAbsoluteHttpUrl(value)) return null;
+  try {
+    const parsed = new URL(value);
+    const site = new URL(siteUrl);
+    if (parsed.origin !== site.origin) return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
 export interface BuildMetadataOptions {
   /** Site-relative path (e.g. "/about") used to compute the default canonical URL and OG url. */
   path?: string;
@@ -111,7 +148,9 @@ export async function buildMetadata(
   const title = seo?.meta_title || fallback.title;
   const description = seo?.meta_description || fallback.description;
   const siteUrl = await getSiteUrl();
-  const canonical = seo?.canonical_url || (options.path ? `${siteUrl}${options.path}` : undefined);
+  const canonical =
+    sanitizeCanonicalUrl(seo?.canonical_url, siteUrl) ||
+    (options.path ? `${siteUrl}${options.path}` : undefined);
   const ogImage = seo?.og_image || options.image;
 
   const metadata: Metadata = {

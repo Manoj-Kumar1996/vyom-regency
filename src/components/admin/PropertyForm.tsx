@@ -18,6 +18,7 @@ import {
 } from "@/lib/propertyUtils";
 import { getCurrentAdminRole, type AdminRole } from "@/lib/admin";
 import { createProperty, updateProperty, type PropertyWritePayload } from "@/lib/properties";
+import { isValidAbsoluteHttpUrl } from "@/lib/seo";
 import BasicDetailsSection from "./property-form/BasicDetailsSection";
 import SeoSection from "./property-form/SeoSection";
 import HomeDisplaySection from "./property-form/HomeDisplaySection";
@@ -174,6 +175,11 @@ export default function PropertyForm({ mode, propertyId, initialData }: Property
     e.preventDefault();
     if (!formData.name.trim()) {
       toast.error("Property name is required");
+      setActiveTab("details");
+      return;
+    }
+    if (formData.canonical_url.trim() && !isValidAbsoluteHttpUrl(formData.canonical_url)) {
+      toast.error("Canonical URL must be a full URL starting with https://");
       setActiveTab("details");
       return;
     }

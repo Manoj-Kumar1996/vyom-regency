@@ -3,7 +3,7 @@ import { getPostBySlug } from "@/lib/blog";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { getSiteUrl } from "@/lib/seo";
+import { getSiteUrl, sanitizeCanonicalUrl } from "@/lib/seo";
 import { articleSchema, breadcrumbSchema, mergeCustomJsonLd } from "@/lib/schema";
 import JsonLd from "@/components/JsonLd";
 
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: BlogPageProps) {
   const title = post.meta_title || `${post.title} | Vyom Regency Blog`;
   const description = post.meta_description || post.excerpt;
   const siteUrl = await getSiteUrl();
-  const canonical = post.canonical_url || `${siteUrl}/blog/${post.slug}`;
+  const canonical = sanitizeCanonicalUrl(post.canonical_url, siteUrl) || `${siteUrl}/blog/${post.slug}`;
   const ogImage = post.og_image || post.image || undefined;
 
   return {

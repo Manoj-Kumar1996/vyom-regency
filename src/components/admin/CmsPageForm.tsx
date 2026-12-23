@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import WysiwygEditor from "@/components/WysiwygEditor";
 import { slugify, RESERVED_SLUGS, type CmsPage } from "@/lib/cms";
+import { isValidAbsoluteHttpUrl } from "@/lib/seo";
 
 export interface CmsPageFormData {
   title: string;
@@ -112,6 +113,10 @@ export default function CmsPageForm({ mode, pageId, initialData }: CmsPageFormPr
     }
     if (RESERVED_SLUGS.includes(slug)) {
       toast.error(`"${slug}" is a reserved route and can't be used as a CMS page slug`);
+      return;
+    }
+    if (formData.canonical_url.trim() && !isValidAbsoluteHttpUrl(formData.canonical_url)) {
+      toast.error("Canonical URL must be a full URL starting with https://");
       return;
     }
 

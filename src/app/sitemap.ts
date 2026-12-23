@@ -18,6 +18,17 @@ const STATIC_ROUTES = [
   "/privacy-policy",
 ];
 
+/** A slug must be URL-safe (no spaces, no unicode, no reserved characters) — otherwise the
+ * emitted `<loc>` violates the sitemap protocol and Google rejects the entry. */
+function isValidSlug(slug: string | null | undefined): boolean {
+  if (!slug) return false;
+  try {
+    return encodeURIComponent(slug) === slug && !/\s/.test(slug);
+  } catch {
+    return false;
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = await getSiteUrl();
 
@@ -32,20 +43,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: new Date(),
   }));
 
-  const propertyEntries: MetadataRoute.Sitemap = properties.map((property) => ({
-    url: `${siteUrl}/estates/${property.slug}`,
-    lastModified: property.created_at ? new Date(property.created_at) : new Date(),
-  }));
+  const propertyEntries: MetadataRoute.Sitemap = properties
+    .filter((property) => property.robots_index !== false && isValidSlug(property.slug))
+    .map((property) => ({
+      url: `${siteUrl}/estates/${property.slug}`,
+      lastModified: property.created_at ? new Date(property.created_at) : new Date(),
+    }));
 
-  const postEntries: MetadataRoute.Sitemap = posts.map((post) => ({
-    url: `${siteUrl}/blog/${post.slug}`,
-    lastModified: new Date(),
-  }));
+  const postEntries: MetadataRoute.Sitemap = posts
+    .filter((post) => post.robots_index !== false && isValidSlug(post.slug))
+    .map((post) => ({
+      url: `${siteUrl}/blog/${post.slug}`,
+      lastModified: new Date(),
+    }));
 
-  const cmsEntries: MetadataRoute.Sitemap = cmsPages.map((page) => ({
-    url: `${siteUrl}/${page.slug}`,
-    lastModified: new Date(page.updated_at),
-  }));
+  const cmsEntries: MetadataRoute.Sitemap = cmsPages
+    .filter((page) => page.robots_index !== false && isValidSlug(page.slug))
+    .map((page) => ({
+      url: `${siteUrl}/${page.slug}`,
+      lastModified: new Date(page.updated_at),
+    }));
 
   return [...staticEntries, ...propertyEntries, ...postEntries, ...cmsEntries];
 }

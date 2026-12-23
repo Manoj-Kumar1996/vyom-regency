@@ -4,10 +4,14 @@ import { getPageSeo, buildMetadata } from "@/lib/seo";
 export async function generateMetadata() {
   const seo = await getPageSeo("privacy-policy");
   return {
-    ...(await buildMetadata(seo, {
-      title: "Privacy Policy | Vyom Regency Pvt Ltd",
-      description: "Privacy Policy of Vyom Regency Pvt Ltd - Understand how we handle your personal data and information.",
-    })),
+    ...(await buildMetadata(
+      seo,
+      {
+        title: "Privacy Policy | Vyom Regency Pvt Ltd",
+        description: "Privacy Policy of Vyom Regency Pvt Ltd - Understand how we handle your personal data and information.",
+      },
+      { path: "/privacy-policy" }
+    )),
     keywords: seo?.focus_keyword || "privacy policy, Vyom Regency, data protection",
   };
 }
